@@ -14,7 +14,7 @@ These variables are arrays of every module, in order, you want in your left or r
 For example, if you wanted the `dir` module with black text on a blue background, the element would be `dir:blue:black`.
 
 ### `SILVER_SHELL`
-This variable tells silver what shell you are using. The supported shells are Bash, Zsh, and fish.
+This variable tells silver what shell you are using. The supported shells are bash, zsh, fish and ion.
 
 ### `SILVER_LEFT_SEPARATOR`, `SILVER_RIGHT_SEPARATOR`
 These variables are the separators between segments in left and right prompt respectively. The default values are `\ue0b0` and `\ue0b2`.
@@ -72,4 +72,11 @@ set -x SILVER_SHELL fish
 set SILVER_LEFT dir:blue:black git:green:black 
 set SILVER_RIGHT status:white:black cmdtime:magenta:black env:green:black:SILVER_SHELL
 silver init | source
+```
+
+`~/.config/ion/initrc`:
+```sh
+let SILVER_LEFT = [ status:black:white dir:blue:black git:green:black cmdtime:magenta:black ]
+export SILVER_SHELL = ion
+eval $(silver init)
 ```
