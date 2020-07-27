@@ -1,6 +1,6 @@
 ## Subcommands
 ### `init`
-This subcommand outputs shell script to be evaluated by your shell on startup. Silver detects your shell with the [`SILVER_SHELL`](#silver_shell) environment variable.
+This subcommand outputs shell script to be evaluated by your shell on startup. Silver detects your shell by looking on the shell process name.
 
 ### `lprint`, `rprint`
 These subcommands shouldn't be called by the user, but by the code `init` generates. They output the left and right prompt respectively.
@@ -12,9 +12,6 @@ Every following variable with the exceptions of `$SILVER_LEFT` and `$SILVER_RIGH
 These variables are arrays of every module, in order, you want in your left or right prompt respectively. The elements in these arrays have three fields separated by colons. The first field is the module name, the second is the background color of the segment, and the third is the foreground color.
 
 For example, if you wanted the `dir` module with black text on a blue background, the element would be `dir:blue:black`.
-
-### `SILVER_SHELL`
-This variable tells silver what shell you are using. The supported shells are bash, zsh, fish and ion.
 
 ### `SILVER_LEFT_SEPARATOR`, `SILVER_RIGHT_SEPARATOR`
 These variables are the separators between segments in left and right prompt respectively. The default values are `\ue0b0` and `\ue0b2`.
@@ -60,23 +57,20 @@ Every icon name can be found on the appropriate module wiki page.
 ## Example configurations
 `~/.bashrc`/`~/.zshrc`:
 ```sh
-export SILVER_SHELL=$0
 SILVER_LEFT=(dir:blue:black git:green:black)
-SILVER_RIGHT=(status:white:black cmdtime:magenta:black env:green:black:SILVER_SHELL)
+SILVER_RIGHT=(status:white:black cmdtime:magenta:black shell:green:black)
 source <(silver init)
 ```
 
 `~/.config/fish/config.fish`:
 ```fish
-set -x SILVER_SHELL fish
 set SILVER_LEFT dir:blue:black git:green:black 
-set SILVER_RIGHT status:white:black cmdtime:magenta:black env:green:black:SILVER_SHELL
+set SILVER_RIGHT status:white:black cmdtime:magenta:black shell:green:black
 silver init | source
 ```
 
 `~/.config/ion/initrc`:
 ```sh
 let SILVER_LEFT = [ status:black:white dir:blue:black git:green:black cmdtime:magenta:black ]
-export SILVER_SHELL = ion
 eval $(silver init)
 ```
