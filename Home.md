@@ -5,30 +5,40 @@ This subcommand outputs shell script to be evaluated by your shell on startup. S
 ### `lprint`, `rprint`
 These subcommands shouldn't be called by the user, but by the code `init` generates. They output the left and right prompt respectively.
 
-## Environment variables
-Every following variable with the exceptions of `$SILVER_LEFT` and `$SILVER_RIGHT` must be exported by the shell.
+## Config structure
+### `left`, `right`
+These arrays contain every module, in order, you want in your left or right prompt respectively. The elements in these arrays are dictionaries with keys `name` - module name, `color` - dictionary with keys `background` and `foreground` - segment background and foreground, and `args` - array of additional parameters.
 
-### `SILVER_LEFT`, `SILVER_RIGHT`
-These variables are arrays of every module, in order, you want in your left or right prompt respectively. The elements in these arrays have three fields separated by colons. The first field is the module name, the second is the background color of the segment, and the third is the foreground color.
+For example, if you wanted the `dir` module with black text on a blue background, the element would be 
+```toml
+name = "dir"
+color.background = "blue"
+color.foreground = "black"
+```
 
-For example, if you wanted the `dir` module with black text on a blue background, the element would be `dir:blue:black`.
+### `separator`
+This dictionary has keys `right` and `left`, which in turn have keys `thin` and `thick`.They are the separators between segments in left and right prompt respectively. Thick separators are placed between segments of different background color and thin - between segments of the same background color. The default values is
+```toml
+[separator.left]
+thick = "\ue0b0"
+thin = "\ue0b1"
 
-### `SILVER_LEFT_SEPARATOR`, `SILVER_RIGHT_SEPARATOR`
-These variables are the separators between segments in left and right prompt respectively. The default values are `\ue0b0` and `\ue0b2`.
+[separator.right]
+thick = "\ue0b2"
+thin = "\ue0b3"
+```
 
-Left prompt example with `\ue0b4`:<br/>
+Example with `separator.left.thick = "\ue0b4"`:<br/>
 ![](e0b4.png)
 
-Left prompt example with `\ue0bc`:<br/>
+Example with `separator.left.thick = "\ue0bc"`:<br/>
 ![](e0bc.png)
 
-### `SILVER_THIN_LEFT_SEPARATOR`, `SILVER_THIN_RIGHT_SEPARATOR`
+Thin separator example:<br/>
 ![](thin-separator.png)
 
-These variables are the thin separators between segments of the same background color. The default values are `\ue0b1` and `\ue0b3` respectively.
-
-### `SILVER_ICONS`
-This variable is a preset of every icon. Valid values are `nerd`, `unicode`, or `ascii`. It defaults to `nerd`. For more information, see [Icons](#icons).
+### `icon_set`
+This string is a preset of every icon. Valid values are `nerd`, `unicode`, or `ascii`. It defaults to `nerd`. For more information, see [Icons](#icons).
 
 ## Modules
 * [OS](OS)
@@ -43,34 +53,57 @@ This variable is a preset of every icon. Valid values are `nerd`, `unicode`, or 
 * [Conda](conda)
 
 ## Icons
-Every icon is completely customizable through environment variables.
+Every icon is completely customizable through TOML.
 
-There are three presets for icons (which can be set through [`SILVER_ICONS`](#silver_icons)):
+There are three presets for icons (which can be set through [`icon_set`](#silver_icons)):
 * `nerd` uses icons from [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts)
 * `unicode` uses Unicode (mostly emojis)
 * `ascii` uses only ASCII
 
-The default preset is `nerd`, but each individual icon can be set with environment variables. The environment variables to set is `SILVER_ICON_[icon name]`. For example, if you wanted to set the `failed` icon to "&#x2717;", you would set the environment variable `SILVER_ICON_FAILED` to `\u2717`.
+The default preset is `nerd`, but each individual icon can be set with TOML. The variable to set is `icons.[icon name]`. For example, if you wanted to set the `failed` icon to "&#x2717;", you would set `icons.failed` to `"\u2717"`.
 
 Every icon name can be found on the appropriate module wiki page.
 
 ## Example configurations
+`~/.config/silver/silver.toml`:
+```toml
+[[left]]
+name = "dir"
+color.background = "blue"
+color.foreground = "black"
+
+[[left]]
+name = "git"
+color.background = "green"
+color.foreground = "black"
+
+[[right]]
+name = "status"
+color.background = "white"
+color.foreground = "black"
+
+[[right]]
+name = "cmdtime"
+color.background = "magenta"
+color.foreground = "black"
+
+[[right]]
+name = "shell"
+color.background = "green"
+color.foreground = "black"
+```
+
 `~/.bashrc`/`~/.zshrc`:
 ```sh
-SILVER_LEFT=(dir:blue:black git:green:black)
-SILVER_RIGHT=(status:white:black cmdtime:magenta:black shell:green:black)
 source <(silver init)
 ```
 
 `~/.config/fish/config.fish`:
 ```fish
-set SILVER_LEFT dir:blue:black git:green:black 
-set SILVER_RIGHT status:white:black cmdtime:magenta:black shell:green:black
 silver init | source
 ```
 
 `~/.config/ion/initrc`:
 ```sh
-let SILVER_LEFT = [ status:black:white dir:blue:black git:green:black cmdtime:magenta:black ]
 eval $(silver init)
 ```

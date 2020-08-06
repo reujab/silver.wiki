@@ -17,7 +17,11 @@ This module displays information about the current git repository. If you are no
 | staged    | a file has been staged                                    | ![plus](plus.png)           | &#x271a;  | +     |
 
 ## Example
-```sh
+```toml
+[[left]]
+name = "git"
+color.background = "green"
+color.foreground = "black"
 # "yellow" is the dirty color
-SILVER+=(git:green:black:yellow)
+args = ["yellow"]
 ```
